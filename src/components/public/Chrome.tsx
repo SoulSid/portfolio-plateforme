@@ -3,74 +3,128 @@ import { localePath, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/dictionary';
 import { SkinSwitcher } from './SkinSwitcher';
 import { LangSwitcher } from './LangSwitcher';
+import { NavLinks, type NavItem } from './NavLinks';
 
 /* Trame binaire décorative : « FICHIER VIVANT » puis des octets, en boucle. */
 const TAPE = `01000110 01001001 01000011 01001000 01001001 01000101 01010010 00100000 2F 2F 20 43 4F 4E 54 49 4E 55 4F 55 53 20 50 55 42 4C 49 53 48 49 4E 47 20 2F 2F 20 `;
 
 export function Header({ locale, name }: { locale: Locale; name: string }) {
-  const nav = [
+  /* Numérotation hexadécimale continue, alignée sur les titres de section (0x00, 0x01…). */
+  const nav: NavItem[] = [
     { href: localePath(locale, '/'), label: t(locale, 'navHome'), code: '00' },
     { href: localePath(locale, '/projets'), label: t(locale, 'navProjects'), code: '01' },
-    { href: localePath(locale, '/labs'), label: t(locale, 'navLabs'), code: '10' },
-    { href: localePath(locale, '/a-propos'), label: t(locale, 'navAbout'), code: '11' },
-    { href: localePath(locale, '/contact'), label: t(locale, 'navContact'), code: '12' },
+    { href: localePath(locale, '/labs'), label: t(locale, 'navLabs'), code: '02' },
+    { href: localePath(locale, '/a-propos'), label: t(locale, 'navAbout'), code: '03' },
+    { href: localePath(locale, '/contact'), label: t(locale, 'navContact'), code: '04' },
   ];
 
   return (
-    <header style={{ borderBottom: '1px solid var(--s-line)' }}>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+    <header
+      className="sticky top-0 z-40 backdrop-blur"
+      style={{
+        borderBottom: '1px solid var(--s-line)',
+        background: 'color-mix(in srgb, var(--s-bg) 88%, transparent)',
+      }}
+    >
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6">
         <Link
           href={localePath(locale, '/')}
-          className="font-display text-sm font-extrabold tracking-tight uppercase"
+          className="font-display order-1 text-sm font-extrabold tracking-tight uppercase"
         >
           {name}
         </Link>
 
-        <nav
-          aria-label={t(locale, 'navHome')}
-          className="order-3 w-full sm:order-2 sm:w-auto sm:flex-1"
-        >
-          <ul className="flex flex-wrap gap-x-4 gap-y-1">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="mono-label hover:text-[var(--s-text)]"
-                  style={{ fontSize: '0.625rem' }}
-                >
-                  <span className="hex-index mr-1">{item.code}</span>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <NavLinks
+          items={nav}
+          label={t(locale, 'navLabel')}
+          openLabel={t(locale, 'menuOpen')}
+          closeLabel={t(locale, 'menuClose')}
+        />
 
-        <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
-          <SkinSwitcher label={t(locale, 'themeLabel')} />
+        <div className="order-2 ml-auto flex items-center gap-2 md:order-3">
+          <SkinSwitcher
+            label={t(locale, 'themeLabel')}
+            names={{ octet: t(locale, 'skinOctet'), bitfield: t(locale, 'skinBitfield') }}
+          />
           <LangSwitcher locale={locale} label={t(locale, 'langLabel')} />
         </div>
       </div>
 
-      <div className="tape" aria-hidden="true">
+      <div className="tape hidden sm:block" aria-hidden="true">
         <span className="tape-inner">{TAPE.repeat(6)}</span>
       </div>
     </header>
   );
 }
 
-export function Footer({ locale, name }: { locale: Locale; name: string }) {
+const SOCIAL_LABELS: Record<string, string> = {
+  github: 'GitHub',
+  linkedin: 'LinkedIn',
+  x: 'X',
+};
+
+export function Footer({
+  locale,
+  name,
+  email,
+  location,
+  socials,
+}: {
+  locale: Locale;
+  name: string;
+  email?: string | null;
+  location?: string | null;
+  socials?: Record<string, unknown> | null;
+}) {
   const year = new Date().getFullYear();
+  /* Seuls les réseaux renseignés dans l'admin (Paramètres) s'affichent. */
+  const links = Object.entries(socials ?? {}).filter(
+    (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim() !== '',
+  );
+
   return (
-    <footer className="mt-20" style={{ borderTop: '1px solid var(--s-line)' }}>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6">
-        <p className="mono-label">
-          © {year} — {name}
-        </p>
-        <p className="mono-label">
-          <Link href={localePath(locale, '/contact')} className="hover:text-[var(--s-text)]">
+    <footer className="mt-24" style={{ borderTop: '1px solid var(--s-line)' }}>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <p className="font-display text-lg font-extrabold tracking-tight">{name}</p>
+          {location && (
+            <p className="mt-1 text-sm" style={{ color: 'var(--s-muted)' }}>
+              {location}
+            </p>
+          )}
+          <Link href={localePath(locale, '/contact')} className="accent-btn mt-5">
             {t(locale, 'contactCta')}
           </Link>
+        </div>
+
+        {email && (
+          <div>
+            <p className="mono-label mb-2">{t(locale, 'footerEmail')}</p>
+            <a href={`mailto:${email}`} className="footer-link">
+              {email}
+            </a>
+          </div>
+        )}
+
+        {links.length > 0 && (
+          <div>
+            <p className="mono-label mb-2">{t(locale, 'footerElsewhere')}</p>
+            <ul className="space-y-1">
+              {links.map(([key, url]) => (
+                <li key={key}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="footer-link">
+                    {SOCIAL_LABELS[key] ?? key} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <div style={{ borderTop: '1px solid var(--s-line)' }}>
+        <p className="mono-label mx-auto max-w-6xl px-4 py-4 sm:px-6">
+          © {year} — {name}
         </p>
       </div>
     </footer>

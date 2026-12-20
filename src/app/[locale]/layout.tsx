@@ -41,7 +41,13 @@ export default async function PublicLayout({
       <main id="contenu" className="flex-1">
         {children}
       </main>
-      <Footer locale={locale} name={name} />
+      <Footer
+        locale={locale}
+        name={name}
+        email={settings?.email}
+        location={settings?.location}
+        socials={(settings?.socials ?? null) as Record<string, unknown> | null}
+      />
     </div>
   );
 }

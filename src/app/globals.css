@@ -256,6 +256,112 @@ body {
   outline-offset: 3px;
 }
 
+/* ── Navigation ─────────────────────────────────────────────────────── */
+.nav-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--s-muted);
+  padding-block: 0.35rem;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-link:hover {
+  color: var(--s-text);
+}
+.nav-link[data-active] {
+  color: var(--s-text);
+  border-bottom-color: var(--s-accent);
+}
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--s-text);
+  border: 1px solid var(--s-line);
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+}
+.nav-toggle-icon {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 14px;
+}
+.nav-toggle-icon > span {
+  display: block;
+  height: 1.5px;
+  background: var(--s-accent);
+  transition: transform 0.2s;
+}
+.nav-toggle-icon[data-open] > span:first-child {
+  transform: translateY(2.75px) rotate(45deg);
+}
+.nav-toggle-icon[data-open] > span:last-child {
+  transform: translateY(-2.75px) rotate(-45deg);
+}
+
+.nav-mobile {
+  border-top: 1px solid var(--s-line);
+  padding-top: 0.25rem;
+}
+.nav-mobile-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--s-line);
+  color: var(--s-muted);
+}
+.nav-mobile-link .hex-index {
+  font-size: 0.75rem;
+}
+.nav-mobile-link[data-active] {
+  color: var(--s-text);
+}
+
+.switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--s-muted);
+  border: 1px solid var(--s-line);
+  border-radius: 4px;
+  padding: 0.25rem 0.55rem;
+  transition: color 0.15s;
+}
+.switch-btn:hover {
+  color: var(--s-text);
+}
+
+/* ── Pied de page ───────────────────────────────────────────────────── */
+.footer-link {
+  font-size: 0.9375rem;
+  color: var(--s-text);
+  border-bottom: 1px solid var(--s-line);
+  transition: border-color 0.15s, color 0.15s;
+}
+.footer-link:hover {
+  color: var(--s-accent);
+  border-bottom-color: var(--s-accent);
+}
+
 /* Bandeau binaire defilant — decoratif, coupe si mouvement reduit */
 .tape {
   border-block: 1px solid var(--s-line);

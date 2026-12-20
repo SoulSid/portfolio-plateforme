@@ -23,7 +23,7 @@ export function LangSwitcher({ locale, label }: { locale: Locale; label: string 
             href={href}
             hrefLang={code}
             aria-current={active ? 'true' : undefined}
-            className="rounded px-2 py-1 font-mono text-[0.625rem] tracking-[0.14em] uppercase transition-colors"
+            className="rounded px-2 py-1 font-mono text-[0.6875rem] tracking-[0.14em] uppercase transition-colors"
             style={
               active
                 ? { background: 'var(--s-accent)', color: 'var(--s-accent-ink)' }

@@ -4,17 +4,24 @@ import { useEffect, useState } from 'react';
 
 export type Skin = 'octet' | 'bitfield';
 
-const SKINS: { id: Skin; code: string; label: string }[] = [
-  { id: 'octet', code: '1A', label: 'OCTET' },
-  { id: 'bitfield', code: '1B', label: 'BITFIELD' },
-];
+/* Pastille de couleur de chaque habillage : on voit ce qu'on choisit. */
+const SWATCH: Record<Skin, string> = {
+  octet: '#f0a500',
+  bitfield: '#c5f82a',
+};
 
 /**
- * Bascule entre les deux directions visuelles.
+ * Bascule entre les deux directions visuelles, en un seul bouton.
  * Le choix est écrit sur <html data-skin> et mémorisé ; un script inline dans
  * le layout l'applique avant le premier rendu pour éviter tout clignotement.
  */
-export function SkinSwitcher({ label }: { label: string }) {
+export function SkinSwitcher({
+  label,
+  names,
+}: {
+  label: string;
+  names: Record<Skin, string>;
+}) {
   const [skin, setSkin] = useState<Skin>('octet');
 
   useEffect(() => {
@@ -22,7 +29,9 @@ export function SkinSwitcher({ label }: { label: string }) {
     if (current === 'bitfield' || current === 'octet') setSkin(current);
   }, []);
 
-  const choose = (next: Skin) => {
+  const next: Skin = skin === 'octet' ? 'bitfield' : 'octet';
+
+  const toggle = () => {
     setSkin(next);
     document.documentElement.dataset.skin = next;
     try {
@@ -33,26 +42,19 @@ export function SkinSwitcher({ label }: { label: string }) {
   };
 
   return (
-    <div role="group" aria-label={label} className="flex items-center gap-1">
-      {SKINS.map((item) => {
-        const active = skin === item.id;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => choose(item.id)}
-            aria-pressed={active}
-            className="rounded px-2 py-1 font-mono text-[0.625rem] tracking-[0.14em] whitespace-nowrap transition-colors"
-            style={
-              active
-                ? { background: 'var(--s-accent)', color: 'var(--s-accent-ink)' }
-                : { color: 'var(--s-muted)', border: '1px solid var(--s-line)' }
-            }
-          >
-            {item.code} · {item.label}
-          </button>
-        );
-      })}
-    </div>
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={`${label} : ${names[skin]} → ${names[next]}`}
+      title={`${label} : ${names[next]}`}
+      className="switch-btn"
+    >
+      <span
+        aria-hidden="true"
+        className="inline-block h-2.5 w-2.5 rounded-full"
+        style={{ background: SWATCH[skin] }}
+      />
+      {names[skin]}
+    </button>
   );
 }
