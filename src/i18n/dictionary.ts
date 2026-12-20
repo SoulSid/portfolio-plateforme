@@ -24,6 +24,8 @@ const DICT = {
     statLabs: 'comptes rendus publiés',
     statProjects: 'projets livrés',
     statSeries: "séries d'atelier",
+    statYears: "années d'expérience",
+    statDomains: 'domaines de compétence',
 
     day: 'Jour',
     hours: 'h',
@@ -105,6 +107,8 @@ const DICT = {
     statLabs: 'lab reports published',
     statProjects: 'projects delivered',
     statSeries: 'lab series',
+    statYears: 'years of experience',
+    statDomains: 'areas of expertise',
 
     day: 'Day',
     hours: 'h',

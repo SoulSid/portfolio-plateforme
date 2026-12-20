@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale: loc,
     path: '/',
     title: settings?.seoTitle || settings?.fullName || 'Portfolio',
-    description: (loc === 'en' ? settings?.seoDescEn : settings?.seoDesc) || settings?.tagline || '',
+    description:
+      (loc === 'en' ? settings?.seoDescEn : settings?.seoDesc) || settings?.tagline || '',
     meta: settings?.location ?? '',
   });
 }
@@ -53,12 +54,37 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const restText = rest.join(' — ').trim();
   const heroSubtitle = restText ? restText.charAt(0).toUpperCase() + restText.slice(1) : '';
 
-  /* Les compteurs viennent de la base : jamais de chiffre écrit en dur. */
+  /* Numérotation hexadécimale continue des sections, même quand l'atelier est masqué. */
+  const hex = (n: number) => `0x${n.toString(16).padStart(2, '0').toUpperCase()}`;
+  const projectsIndex = latestLabs.length > 0 ? 2 : 1;
+
+  /* Les compteurs viennent de la base : jamais de chiffre écrit en dur.
+     Un compteur à zéro dessert plus qu'il ne renseigne : il n'est pas affiché. */
+  const firstStart = profile.experiences.reduce<number | null>((min, exp) => {
+    const time = new Date(exp.startDate).getTime(); // le cache sérialise les dates
+    return Number.isNaN(time) ? min : min === null ? time : Math.min(min, time);
+  }, null);
+  const yearsOfExperience =
+    firstStart === null ? 0 : Math.floor((Date.now() - firstStart) / (365.25 * 24 * 3600 * 1000));
+  const domains = new Set(profile.skills.map((skill) => skill.category)).size;
+
   const stats = [
-    { value: labs.length, label: t(locale, 'statLabs') },
     { value: projects.length, label: t(locale, 'statProjects') },
+    { value: yearsOfExperience, label: t(locale, 'statYears') },
+    { value: domains, label: t(locale, 'statDomains') },
+    { value: labs.length, label: t(locale, 'statLabs') },
     { value: series.length, label: t(locale, 'statSeries') },
-  ];
+  ]
+    .filter((stat) => stat.value > 0)
+    .slice(0, 4);
+
+  /* Classes écrites en entier : Tailwind ne détecte pas les noms construits. */
+  const statCols: Record<number, string> = {
+    1: 'sm:grid-cols-1',
+    2: 'sm:grid-cols-2',
+    3: 'sm:grid-cols-3',
+    4: 'sm:grid-cols-4',
+  };
 
   return (
     <>
@@ -100,49 +126,53 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* ── Compteurs ────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <ul className="grid grid-cols-2 gap-px sm:grid-cols-3" style={{ background: 'var(--s-line)' }}>
-          {stats.map((stat) => (
-            <li key={stat.label} className="p-5" style={{ background: 'var(--s-bg)' }}>
-              <p className="font-display text-3xl font-extrabold sm:text-4xl">
-                {String(stat.value).padStart(2, '0')}
-              </p>
-              <p className="mono-label mt-1">{stat.label}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {stats.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 sm:px-6">
+          <ul
+            className={`grid grid-cols-2 gap-px ${statCols[stats.length]}`}
+            style={{ background: 'var(--s-line)' }}
+          >
+            {stats.map((stat) => (
+              <li key={stat.label} className="p-5" style={{ background: 'var(--s-bg)' }}>
+                <p className="font-display text-3xl font-extrabold sm:text-4xl">
+                  {String(stat.value).padStart(2, '0')}
+                </p>
+                <p className="mono-label mt-1">{stat.label}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      {/* ── Derniers labs ────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="font-display text-xl font-extrabold tracking-tight">
-            <span className="hex-index mr-2 text-base">0x01</span>
-            {t(locale, 'latestLabs')}
-          </h2>
-          <Link href={localePath(locale, '/labs')} className="mono-label hover:text-[var(--s-text)]">
-            {t(locale, 'seeAll')} →
-          </Link>
-        </div>
+      {/* ── Derniers labs : section masquée tant qu'aucun compte rendu n'est publié ── */}
+      {latestLabs.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="font-display text-xl font-extrabold tracking-tight">
+              <span className="hex-index mr-2 text-base">0x01</span>
+              {t(locale, 'latestLabs')}
+            </h2>
+            <Link
+              href={localePath(locale, '/labs')}
+              className="mono-label hover:text-[var(--s-text)]"
+            >
+              {t(locale, 'seeAll')} →
+            </Link>
+          </div>
 
-        {latestLabs.length === 0 ? (
-          <p className="text-sm" style={{ color: 'var(--s-muted)' }}>
-            {t(locale, 'noLabs')}
-          </p>
-        ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {latestLabs.map((lab) => (
               <LabCard key={lab.id} lab={lab} locale={locale} />
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* ── Réalisations ─────────────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="font-display text-xl font-extrabold tracking-tight">
-            <span className="hex-index mr-2 text-base">0x02</span>
+            <span className="hex-index mr-2 text-base">{hex(projectsIndex)}</span>
             {t(locale, 'featuredProjects')}
           </h2>
           <Link
@@ -170,7 +200,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {profile.skills.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
           <h2 className="font-display mb-5 text-xl font-extrabold tracking-tight">
-            <span className="hex-index mr-2 text-base">0x03</span>
+            <span className="hex-index mr-2 text-base">{hex(projectsIndex + 1)}</span>
             {t(locale, 'skills')}
           </h2>
           <SkillExplorer
