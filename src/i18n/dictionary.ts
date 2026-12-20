@@ -19,6 +19,8 @@ const DICT = {
     featuredProjects: 'Réalisations mises en avant',
     seeAll: 'Tout voir',
     seeProfile: 'Profil complet',
+    ongoing: 'en cours',
+    projectRole: 'Rôle',
     skills: 'Compétences',
     contactCta: 'Me contacter',
 
@@ -103,6 +105,8 @@ const DICT = {
     featuredProjects: 'Featured work',
     seeAll: 'See all',
     seeProfile: 'Full profile',
+    ongoing: 'ongoing',
+    projectRole: 'Role',
     skills: 'Skills',
     contactCta: 'Get in touch',
 

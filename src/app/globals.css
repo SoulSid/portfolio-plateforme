@@ -418,6 +418,31 @@ body {
   border-radius: 2px;
 }
 
+/* ── Cartes de projets : toute la carte est cliquable ───────────────── */
+.project-card {
+  transition: border-color 0.15s;
+}
+.project-card:hover,
+.project-card:focus-within {
+  border-color: var(--s-accent);
+}
+.project-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.tag-chip {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--s-muted);
+  border: 1px solid var(--s-line);
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+}
+
 /* ── Pied de page ───────────────────────────────────────────────────── */
 .footer-link {
   font-size: 0.9375rem;
