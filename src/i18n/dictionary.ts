@@ -18,6 +18,7 @@ const DICT = {
     latestLabs: "Derniers travaux d'atelier",
     featuredProjects: 'Réalisations mises en avant',
     seeAll: 'Tout voir',
+    seeProfile: 'Profil complet',
     skills: 'Compétences',
     contactCta: 'Me contacter',
 
@@ -101,6 +102,7 @@ const DICT = {
     latestLabs: 'Latest lab reports',
     featuredProjects: 'Featured work',
     seeAll: 'See all',
+    seeProfile: 'Full profile',
     skills: 'Skills',
     contactCta: 'Get in touch',
 

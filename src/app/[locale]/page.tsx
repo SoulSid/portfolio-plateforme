@@ -199,28 +199,32 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ── Compétences ──────────────────────────────────────────────── */}
       {profile.skills.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-          <h2 className="font-display mb-5 text-xl font-extrabold tracking-tight">
-            <span className="hex-index mr-2 text-base">{hex(projectsIndex + 1)}</span>
-            {t(locale, 'skills')}
-          </h2>
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="font-display text-xl font-extrabold tracking-tight">
+              <span className="hex-index mr-2 text-base">{hex(projectsIndex + 1)}</span>
+              {t(locale, 'skills')}
+            </h2>
+            <Link
+              href={localePath(locale, '/a-propos')}
+              className="mono-label hover:text-[var(--s-text)]"
+            >
+              {t(locale, 'seeProfile')} →
+            </Link>
+          </div>
           <SkillExplorer
-            skills={profile.skills.slice(0, 28).map((skill) => ({
+            skills={profile.skills.map((skill) => ({
               id: skill.id,
               name: skill.name,
               category: pick(locale, skill.category, skill.categoryEn),
               description: pickNullable(locale, skill.description, skill.descriptionEn),
             }))}
+            grouped
             labels={{
               hint: t(locale, 'skillHint'),
               close: t(locale, 'skillClose'),
               noDescription: t(locale, 'skillNoDescription'),
             }}
           />
-          <p className="mt-5">
-            <Link href={localePath(locale, '/a-propos')} className="ghost-btn">
-              {t(locale, 'navAbout')}
-            </Link>
-          </p>
         </section>
       )}
     </>
