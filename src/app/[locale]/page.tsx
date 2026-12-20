@@ -11,7 +11,7 @@ import {
 } from '@/lib/queries';
 import { LabCard, ProjectCard } from '@/components/public/Cards';
 import { SkillExplorer } from '@/components/public/SkillExplorer';
-import { ymd } from '@/lib/dates';
+import { HeroPipeline } from '@/components/public/HeroPipeline';
 
 import { buildMetadata } from '@/lib/metadata';
 
@@ -45,6 +45,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const featured = projects.filter((p) => p.featured).slice(0, 3);
   const shown = featured.length > 0 ? featured : projects.slice(0, 3);
 
+  /* Le slogan est saisi d'un bloc dans l'admin (« Data Engineer — pipelines… »).
+     On le coupe au premier tiret long : avant = titre court, après = sous-titre. */
+  const tagline = pick(locale, settings?.tagline ?? '', settings?.taglineEn);
+  const [rawTitle, ...rest] = tagline.split(/\s+[—–]\s+/);
+  const heroTitle = rawTitle.trim();
+  const restText = rest.join(' — ').trim();
+  const heroSubtitle = restText ? restText.charAt(0).toUpperCase() + restText.slice(1) : '';
+
   /* Les compteurs viennent de la base : jamais de chiffre écrit en dur. */
   const stats = [
     { value: labs.length, label: t(locale, 'statLabs') },
@@ -55,22 +63,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6 sm:pt-16">
-        <p className="mono-label">
-          <span className="hex-index">0x00</span> · {settings?.location ?? ''}
-        </p>
-
-        <div className="mt-4 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
+      <section className="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-16">
+        <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-center">
           <div>
-            <h1 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              {pick(locale, settings?.tagline ?? '', settings?.taglineEn)}
+            <p className="mono-label">
+              <span className="hex-index">0x00</span> · {settings?.location ?? ''}
+            </p>
+
+            <h1 className="font-display mt-4 text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">
+              {heroTitle}
             </h1>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={localePath(locale, '/labs')} className="accent-btn">
-                {t(locale, 'heroCtaLabs')}
-              </Link>
-              <Link href={localePath(locale, '/projets')} className="ghost-btn">
+            {heroSubtitle && (
+              <p
+                className="mt-5 max-w-xl text-lg leading-relaxed text-pretty sm:text-xl"
+                style={{ color: '#b8c0ca' }}
+              >
+                {heroSubtitle}
+              </p>
+            )}
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={localePath(locale, '/projets')} className="accent-btn">
                 {t(locale, 'heroCtaProjects')}
               </Link>
               {settings?.cvUrl && (
@@ -81,28 +95,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
-          {latestLabs.length > 0 && (
-            <aside className="panel p-4">
-              <h2 className="mono-label mb-3">{t(locale, 'latestLabs')}</h2>
-              <ul className="space-y-3">
-                {latestLabs.slice(0, 3).map((lab) => (
-                  <li key={lab.id} style={{ borderLeft: '2px solid var(--s-accent)' }}>
-                    <Link
-                      href={localePath(locale, `/labs/${lab.slug}`)}
-                      className="block pl-3 hover:text-[var(--s-accent)]"
-                    >
-                      <span className="mono-label block">
-                        {ymd(lab.publishedAt)}
-                      </span>
-                      <span className="text-sm font-medium">
-                        {pick(locale, lab.title, lab.titleEn)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          )}
+          <HeroPipeline label={t(locale, 'pipelineLabel')} alerts={t(locale, 'pipelineAlerts')} />
         </div>
       </section>
 

@@ -61,9 +61,12 @@ export function NavLinks({
       </nav>
 
       {/* ── Mobile ── */}
+      {/* Le conteneur porte md:hidden : la classe .nav-toggle fixe son propre display,
+          qui l'emporterait sur l'utilitaire Tailwind posé sur le bouton lui-même. */}
+      <div className="order-3 md:hidden">
       <button
         type="button"
-        className="nav-toggle order-3 md:hidden"
+        className="nav-toggle"
         aria-expanded={open}
         aria-controls="menu-mobile"
         onClick={() => setOpen((v) => !v)}
@@ -74,6 +77,7 @@ export function NavLinks({
         </span>
         {open ? closeLabel : openLabel}
       </button>
+      </div>
 
       {open && (
         <nav id="menu-mobile" aria-label={label} className="order-4 w-full md:hidden">

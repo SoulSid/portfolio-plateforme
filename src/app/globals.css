@@ -350,6 +350,74 @@ body {
   color: var(--s-text);
 }
 
+/* ── Hero : schéma de pipeline animé ───────────────────────────────── */
+.pipeline {
+  margin: 0;
+  padding: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #b8c0ca;
+}
+.pipe-node {
+  display: block;
+  text-align: center;
+  padding: 0.6rem 0.5rem;
+  border: 1px solid var(--s-line);
+  border-radius: 6px;
+  background: var(--s-panel-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pipe-node--accent {
+  border-color: var(--s-accent);
+  color: var(--s-accent);
+}
+.pipe-wire {
+  position: relative;
+  height: 1px;
+  margin: 1.1rem 0;
+  background: var(--s-line);
+}
+.pipe-packet {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--s-accent);
+  animation: pipe-move 2.4s linear infinite;
+}
+@keyframes pipe-move {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 7px);
+  }
+}
+.pipe-blink {
+  animation: pipe-blink 1.2s steps(1) infinite;
+}
+@keyframes pipe-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipe-packet {
+    left: calc(50% - 3.5px);
+    animation: none;
+  }
+  .pipe-blink {
+    animation: none;
+  }
+}
+:root[data-skin='bitfield'] .site .pipe-node {
+  border-radius: 2px;
+}
+
 /* ── Pied de page ───────────────────────────────────────────────────── */
 .footer-link {
   font-size: 0.9375rem;
