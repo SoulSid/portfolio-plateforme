@@ -443,6 +443,88 @@ body {
   padding: 0.15rem 0.45rem;
 }
 
+/* ── Animations au défilement (activées par RevealOnScroll) ─────────── */
+/* Le masquage n'existe que si JavaScript tourne (html.js) : sans JS, tout est visible. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.15s;
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Entrée du hero au chargement, en cascade */
+.hero-seq > * {
+  animation: hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-seq > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.hero-seq > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.hero-seq > *:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.pipeline {
+  animation: hero-rise 0.8s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Halo qui suit la souris (position fournie par RevealOnScroll) */
+.spot-card {
+  position: relative;
+  isolation: isolate;
+}
+.spot-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--s-accent) 14%, transparent),
+    transparent 70%
+  );
+}
+.spot-card:hover::before {
+  opacity: 1;
+}
+
+/* Légère élévation des cartes de projet au survol */
+.project-card.is-visible:hover {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hero-seq > *,
+  .pipeline {
+    animation: none;
+  }
+  .project-card.is-visible:hover {
+    transform: none;
+  }
+}
+
 /* ── Pied de page ───────────────────────────────────────────────────── */
 .footer-link {
   font-size: 0.9375rem;

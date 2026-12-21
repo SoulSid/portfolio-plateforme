@@ -12,6 +12,7 @@ import {
 import { LabCard, ProjectCard } from '@/components/public/Cards';
 import { SkillExplorer } from '@/components/public/SkillExplorer';
 import { HeroPipeline } from '@/components/public/HeroPipeline';
+import { ScrambleText } from '@/components/public/ScrambleText';
 
 import { buildMetadata } from '@/lib/metadata';
 
@@ -91,13 +92,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-16">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-          <div>
+          <div className="hero-seq">
             <p className="mono-label">
               <span className="hex-index">0x00</span> · {settings?.location ?? ''}
             </p>
 
             <h1 className="font-display mt-4 text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">
-              {heroTitle}
+              <ScrambleText text={heroTitle} />
             </h1>
 
             {heroSubtitle && (
@@ -133,8 +134,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             style={{ background: 'var(--s-line)' }}
           >
             {stats.map((stat) => (
-              <li key={stat.label} className="p-5" style={{ background: 'var(--s-bg)' }}>
-                <p className="font-display text-3xl font-extrabold sm:text-4xl">
+              <li
+                key={stat.label}
+                data-reveal
+                className="p-5"
+                style={{ background: 'var(--s-bg)' }}
+              >
+                <p className="font-display text-3xl font-extrabold sm:text-4xl" data-count={stat.value}>
                   {String(stat.value).padStart(2, '0')}
                 </p>
                 <p className="mono-label mt-1">{stat.label}</p>
@@ -147,7 +153,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ── Derniers labs : section masquée tant qu'aucun compte rendu n'est publié ── */}
       {latestLabs.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+          <div data-reveal className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-display text-xl font-extrabold tracking-tight">
               <span className="hex-index mr-2 text-base">0x01</span>
               {t(locale, 'latestLabs')}
@@ -170,7 +176,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ── Réalisations ─────────────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+        <div data-reveal className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="font-display text-xl font-extrabold tracking-tight">
             <span className="hex-index mr-2 text-base">{hex(projectsIndex)}</span>
             {t(locale, 'featuredProjects')}
@@ -199,7 +205,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ── Compétences ──────────────────────────────────────────────── */}
       {profile.skills.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+          <div data-reveal className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-display text-xl font-extrabold tracking-tight">
               <span className="hex-index mr-2 text-base">{hex(projectsIndex + 1)}</span>
               {t(locale, 'skills')}

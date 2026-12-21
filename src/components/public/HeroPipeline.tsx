@@ -6,7 +6,7 @@
  */
 export function HeroPipeline({ label, alerts }: { label: string; alerts: string }) {
   return (
-    <figure className="pipeline panel" role="img" aria-label={label}>
+    <figure className="pipeline panel spot-card" data-spot role="img" aria-label={label}>
       <p className="mono-label mb-4">
         <span className="hex-index">{'//'}</span> flux.live
       </p>

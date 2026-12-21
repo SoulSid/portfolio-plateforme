@@ -26,7 +26,7 @@ export interface LabCardData {
 
 export function LabCard({ lab, locale }: { lab: LabCardData; locale: Locale }) {
   return (
-    <li className="panel flex flex-col gap-3 p-4 transition-colors hover:border-[var(--s-accent)]">
+    <li data-reveal data-spot className="spot-card panel flex flex-col gap-3 p-4 transition-colors hover:border-[var(--s-accent)]">
       <div className="flex items-center justify-between gap-3">
         <span className="hex-index text-[0.625rem] tracking-[0.14em]">
           {refCode('R', lab.id)}
@@ -94,7 +94,7 @@ export function ProjectCard({ project, locale }: { project: ProjectCardData; loc
   const title = pick(locale, project.title, project.titleEn);
 
   return (
-    <li className="project-card panel group relative flex flex-col gap-3 p-5">
+    <li data-reveal data-spot className="project-card spot-card panel group relative flex flex-col gap-3 p-5">
       {(project.client || period) && (
         <div className="flex items-center justify-between gap-3">
           <span className="hex-index text-[0.6875rem] tracking-[0.12em] uppercase">

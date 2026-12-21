@@ -96,7 +96,7 @@ export function SkillExplorer({ skills, labels, grouped = false }: Props) {
       {grouped ? (
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[...groups.entries()].map(([category, items]) => (
-            <div key={category} className="panel p-4">
+            <div key={category} data-reveal className="panel p-4">
               <dt className="mb-3 flex items-baseline justify-between gap-3">
                 <span className="font-display text-base font-bold tracking-tight">{category}</span>
                 <span className="hex-index text-xs">{String(items.length).padStart(2, '0')}</span>
