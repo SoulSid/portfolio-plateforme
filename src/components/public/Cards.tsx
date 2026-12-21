@@ -114,7 +114,7 @@ export function ProjectCard({ project, locale }: { project: ProjectCardData; loc
         </Link>
       </h3>
 
-      <p className="text-sm leading-relaxed" style={{ color: '#b8c0ca' }}>
+      <p className="text-sm leading-relaxed" style={{ color: 'var(--s-soft)' }}>
         {pick(locale, project.summary, project.summaryEn)}
       </p>
 

@@ -24,10 +24,11 @@ export default async function PublicLayout({
 
   return (
     <div className="site flex min-h-svh flex-col">
-      {/* Applique l'habillage mémorisé avant le premier rendu : pas de clignotement. */}
+      {/* Applique l'habillage et le mode (clair/sombre) mémorisés avant le premier rendu :
+          pas de clignotement. Sans choix mémorisé, le mode suit le réglage du système. */}
       <script
         dangerouslySetInnerHTML={{
-          __html: `(()=>{document.documentElement.classList.add('js');try{var s=localStorage.getItem('skin');if(s==='bitfield'||s==='octet'){document.documentElement.dataset.skin=s;return}}catch(e){}document.documentElement.dataset.skin='octet'})()`,
+          __html: `(()=>{var d=document.documentElement;d.classList.add('js');var s='octet',m='dark';try{var a=localStorage.getItem('skin');if(a==='bitfield')s=a;var b=localStorage.getItem('mode');if(b==='light'||b==='dark')m=b;else if(matchMedia('(prefers-color-scheme: light)').matches)m='light'}catch(e){}d.dataset.skin=s;d.dataset.mode=m})()`,
         }}
       />
 

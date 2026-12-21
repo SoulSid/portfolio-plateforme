@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { isLocale, localePath, pick, pickNullable, type Locale } from '@/i18n/config';
+import { isLocale, localePath, pick, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/dictionary';
 import {
   getProfile,
@@ -9,8 +9,9 @@ import {
   getPublishedSeries,
   getSettings,
 } from '@/lib/queries';
-import { LabCard, ProjectCard } from '@/components/public/Cards';
-import { SkillExplorer } from '@/components/public/SkillExplorer';
+import { refCode } from '@/components/public/Cards';
+import { Constellation } from '@/components/public/Constellation';
+import { buildConstellation } from '@/lib/constellation';
 import { HeroPipeline } from '@/components/public/HeroPipeline';
 import { ScrambleText } from '@/components/public/ScrambleText';
 
@@ -55,9 +56,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const restText = rest.join(' — ').trim();
   const heroSubtitle = restText ? restText.charAt(0).toUpperCase() + restText.slice(1) : '';
 
-  /* Numérotation hexadécimale continue des sections, même quand l'atelier est masqué. */
+  /* Numérotation hexadécimale des sections (le hero porte 0x00). */
   const hex = (n: number) => `0x${n.toString(16).padStart(2, '0').toUpperCase()}`;
-  const projectsIndex = latestLabs.length > 0 ? 2 : 1;
 
   /* Les compteurs viennent de la base : jamais de chiffre écrit en dur.
      Un compteur à zéro dessert plus qu'il ne renseigne : il n'est pas affiché. */
@@ -78,6 +78,51 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ]
     .filter((stat) => stat.value > 0)
     .slice(0, 4);
+
+  /* Domaines de compétence, dans l'ordre de saisie, avec leurs compétences. */
+  const domainMap = new Map<string, string[]>();
+  for (const skill of profile.skills) {
+    const name = pick(locale, skill.category, skill.categoryEn);
+    domainMap.set(name, [...(domainMap.get(name) ?? []), skill.name]);
+  }
+  const domainCount = domainMap.size;
+
+  const tagNames = (tags: { name: string; nameEn: string | null }[]) =>
+    tags.map((tag) => pick(locale, tag.name, tag.nameEn));
+
+  const constellation = buildConstellation({
+    core: {
+      label: heroTitle || settings?.fullName || '',
+      meta: settings?.fullName ?? '',
+      title: settings?.fullName ?? heroTitle,
+      text: heroSubtitle,
+      href: localePath(locale, '/a-propos'),
+    },
+    domains: [...domainMap].map(([name, skills]) => ({ name, skills })),
+    domainHref: localePath(locale, '/a-propos'),
+    labs: latestLabs.map((lab) => ({
+      id: lab.id,
+      label: pick(locale, lab.title, lab.titleEn),
+      meta: [
+        refCode('R', lab.id),
+        lab.durationHours !== null ? `${lab.durationHours} ${t(locale, 'hours')}` : null,
+        lab.difficulty !== null ? `${lab.difficulty}/5` : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      text: pick(locale, lab.objective, lab.summaryEn),
+      href: localePath(locale, `/labs/${lab.slug}`),
+      tags: tagNames(lab.tags),
+    })),
+    projects: shown.map((project) => ({
+      id: project.id,
+      label: pick(locale, project.title, project.titleEn),
+      meta: project.client || t(locale, 'mapKindProject'),
+      text: pick(locale, project.summary, project.summaryEn),
+      href: localePath(locale, `/projets/${project.slug}`),
+      tags: tagNames(project.tags),
+    })),
+  });
 
   /* Classes écrites en entier : Tailwind ne détecte pas les noms construits. */
   const statCols: Record<number, string> = {
@@ -104,7 +149,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {heroSubtitle && (
               <p
                 className="mt-5 max-w-xl text-lg leading-relaxed text-pretty sm:text-xl"
-                style={{ color: '#b8c0ca' }}
+                style={{ color: 'var(--s-soft)' }}
               >
                 {heroSubtitle}
               </p>
@@ -128,19 +173,29 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ── Compteurs ────────────────────────────────────────────────── */}
       {stats.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <section className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
+          <div data-reveal className="mb-5">
+            <p className="mono-label">{t(locale, 'statsKicker')}</p>
+            <h2 className="font-display mt-2 text-xl font-extrabold tracking-tight">
+              <span className="hex-index mr-2 text-base">{hex(1)}</span>
+              {t(locale, 'statsTitle')}
+            </h2>
+          </div>
           <ul
-            className={`grid grid-cols-2 gap-px ${statCols[stats.length]}`}
-            style={{ background: 'var(--s-line)' }}
+            className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border ${statCols[stats.length]}`}
+            style={{ background: 'var(--s-line)', borderColor: 'var(--s-line)' }}
           >
             {stats.map((stat) => (
               <li
                 key={stat.label}
                 data-reveal
                 className="p-5"
-                style={{ background: 'var(--s-bg)' }}
+                style={{ background: 'var(--s-panel)' }}
               >
-                <p className="font-display text-3xl font-extrabold sm:text-4xl" data-count={stat.value}>
+                <p
+                  className="font-display text-3xl font-extrabold sm:text-4xl"
+                  data-count={stat.value}
+                >
                   {String(stat.value).padStart(2, '0')}
                 </p>
                 <p className="mono-label mt-1">{stat.label}</p>
@@ -150,87 +205,64 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* ── Derniers labs : section masquée tant qu'aucun compte rendu n'est publié ── */}
-      {latestLabs.length > 0 && (
+      {/* ── Constellation : labs, compétences et réalisations sur une seule carte ── */}
+      {constellation.nodes.length > 1 && (
         <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
           <div data-reveal className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-display text-xl font-extrabold tracking-tight">
-              <span className="hex-index mr-2 text-base">0x01</span>
-              {t(locale, 'latestLabs')}
+              <span className="hex-index mr-2 text-base">{hex(2)}</span>
+              {t(locale, 'mapTitle')}
             </h2>
-            <Link
-              href={localePath(locale, '/labs')}
-              className="mono-label hover:text-[var(--s-text)]"
-            >
-              {t(locale, 'seeAll')} →
-            </Link>
+            <p className="text-sm" style={{ color: 'var(--s-muted)' }}>
+              {t(locale, 'mapHint')}
+            </p>
           </div>
 
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {latestLabs.map((lab) => (
-              <LabCard key={lab.id} lab={lab} locale={locale} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* ── Réalisations ─────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-        <div data-reveal className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="font-display text-xl font-extrabold tracking-tight">
-            <span className="hex-index mr-2 text-base">{hex(projectsIndex)}</span>
-            {t(locale, 'featuredProjects')}
-          </h2>
-          <Link
-            href={localePath(locale, '/projets')}
-            className="mono-label hover:text-[var(--s-text)]"
-          >
-            {t(locale, 'seeAll')} →
-          </Link>
-        </div>
-
-        {shown.length === 0 ? (
-          <p className="text-sm" style={{ color: 'var(--s-muted)' }}>
-            {t(locale, 'noProjects')}
-          </p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((project) => (
-              <ProjectCard key={project.id} project={project} locale={locale} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* ── Compétences ──────────────────────────────────────────────── */}
-      {profile.skills.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-          <div data-reveal className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="font-display text-xl font-extrabold tracking-tight">
-              <span className="hex-index mr-2 text-base">{hex(projectsIndex + 1)}</span>
-              {t(locale, 'skills')}
-            </h2>
-            <Link
-              href={localePath(locale, '/a-propos')}
-              className="mono-label hover:text-[var(--s-text)]"
-            >
-              {t(locale, 'seeProfile')} →
-            </Link>
-          </div>
-          <SkillExplorer
-            skills={profile.skills.map((skill) => ({
-              id: skill.id,
-              name: skill.name,
-              category: pick(locale, skill.category, skill.categoryEn),
-              description: pickNullable(locale, skill.description, skill.descriptionEn),
-            }))}
-            grouped
+          <Constellation
+            data={constellation}
             labels={{
-              hint: t(locale, 'skillHint'),
-              close: t(locale, 'skillClose'),
-              noDescription: t(locale, 'skillNoDescription'),
+              labs: t(locale, 'mapLabs'),
+              projects: t(locale, 'mapProjects'),
+              profile: t(locale, 'mapProfile'),
+              kinds: {
+                core: t(locale, 'mapKindCore'),
+                dom: t(locale, 'mapKindDomain'),
+                lab: t(locale, 'mapKindLab'),
+                proj: t(locale, 'mapKindProject'),
+              },
+              ctas: {
+                core: t(locale, 'mapCtaCore'),
+                dom: t(locale, 'mapCtaDomain'),
+                lab: t(locale, 'mapCtaLab'),
+                proj: t(locale, 'mapCtaProject'),
+              },
+              linked: t(locale, 'mapLinked'),
+              noSelection: t(locale, 'mapNoSelection'),
+              intro: t(locale, 'mapIntro')
+                .replace('{labs}', String(latestLabs.length))
+                .replace('{domains}', String(domainCount))
+                .replace('{projects}', String(shown.length)),
+              introText: t(locale, 'mapIntroText'),
+              tryIt: t(locale, 'mapTry'),
+              pause: t(locale, 'mapPause'),
+              play: t(locale, 'mapPlay'),
+              scroll: t(locale, 'mapScroll'),
             }}
           />
+
+          <p className="mono-label mt-5 flex flex-wrap gap-x-6 gap-y-2">
+            {latestLabs.length > 0 && (
+              <Link href={localePath(locale, '/labs')} className="hover:text-[var(--s-text)]">
+                {t(locale, 'mapAllLabs')} →
+              </Link>
+            )}
+            <Link href={localePath(locale, '/projets')} className="hover:text-[var(--s-text)]">
+              {t(locale, 'mapAllProjects')} →
+            </Link>
+            <Link href={localePath(locale, '/a-propos')} className="hover:text-[var(--s-text)]">
+              {t(locale, 'seeProfile')} →
+            </Link>
+          </p>
         </section>
       )}
     </>

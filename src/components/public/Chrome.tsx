@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { localePath, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/dictionary';
 import { SkinSwitcher } from './SkinSwitcher';
+import { ModeSwitcher } from './ModeSwitcher';
 import { LangSwitcher } from './LangSwitcher';
 import { NavLinks, type NavItem } from './NavLinks';
 
@@ -45,6 +46,10 @@ export function Header({ locale, name }: { locale: Locale; name: string }) {
           <SkinSwitcher
             label={t(locale, 'themeLabel')}
             names={{ octet: t(locale, 'skinOctet'), bitfield: t(locale, 'skinBitfield') }}
+          />
+          <ModeSwitcher
+            label={t(locale, 'modeLabel')}
+            names={{ dark: t(locale, 'modeDark'), light: t(locale, 'modeLight') }}
           />
           <LangSwitcher locale={locale} label={t(locale, 'langLabel')} />
         </div>
