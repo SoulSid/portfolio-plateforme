@@ -99,7 +99,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       href: localePath(locale, '/a-propos'),
     },
     domains: [...domainMap].map(([name, skills]) => ({ name, skills })),
-    domainHref: localePath(locale, '/a-propos'),
+    domainHref: `${localePath(locale, '/a-propos')}#competences`,
     labs: latestLabs.map((lab) => ({
       id: lab.id,
       label: pick(locale, lab.title, lab.titleEn),

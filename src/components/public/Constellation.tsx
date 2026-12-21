@@ -251,7 +251,7 @@ export function Constellation({
               </>
             )}
             <Link href={selected.href} className="accent-btn mt-auto self-start">
-              {labels.ctas[selected.kind]} →
+              {labels.ctas[selected.kind]}{'\u00a0'}→
             </Link>
           </>
         ) : (

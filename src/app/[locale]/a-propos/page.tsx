@@ -76,7 +76,11 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
       {skills.length > 0 && (
         <>
-          <h2 className="font-display mt-14 mb-5 text-xl font-extrabold tracking-tight">
+          {/* Ancre visée par la carte de l'accueil ; la marge compense l'en-tête collant. */}
+          <h2
+            id="competences"
+            className="font-display mt-14 mb-5 scroll-mt-36 text-xl font-extrabold tracking-tight"
+          >
             <span className="hex-index mr-2 text-base">0x13</span>
             {t(locale, 'skills')}
           </h2>
